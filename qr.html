@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Barbeque Brothers — Sector 132, Noida | QR Code Studio</title>
+    <link rel="icon" type="image/png" href="./assets/bbq-brothers-logo.png" />
+  </head>
+  <body>
+    <header class="studio-header">
+      <div class="studio-brand">
+        <img class="studio-logo" src="./assets/bbq-brothers-logo.png" alt="BBQ Brothers Logo" />
+        <div>
+          <h1>Barbeque Brothers QR Studio</h1>
+          <p>Sector 132, Noida • 📞 8178952837</p>
+        </div>
+      </div>
+      <a href="./index.html" class="back-btn">← Open 3D Menu</a>
+    </header>
+
+    <main class="studio-layout">
+      <section class="controls-panel">
+        <div class="field">
+          <label class="section-label" for="url-input">Target 3D Menu URL</label>
+          <input id="url-input" type="url" placeholder="https://your-domain.com/" />
+          <p class="helper-note">
+            Paste your live hosted URL or local Wi-Fi link so any smartphone opens the 3D scene directly.
+          </p>
+        </div>
+
+        <div class="field">
+          <label class="section-label" for="brand-input">Restaurant Name</label>
+          <input id="brand-input" type="text" value="Barbeque Brothers" maxlength="28" />
+        </div>
+
+        <div class="field">
+          <label class="section-label" for="subtitle-input">Address & Phone</label>
+          <input id="subtitle-input" type="text" value="Sector 132, Noida  •  📞 8178952837" maxlength="52" />
+        </div>
+
+        <div class="field">
+          <label class="section-label" for="table-input">Table Label</label>
+          <input id="table-input" type="text" value="TABLE 01" maxlength="24" />
+        </div>
+
+        <div class="field">
+          <label class="section-label" for="wa-input">Restaurant WhatsApp Number</label>
+          <input id="wa-input" type="tel" value="918178952837" placeholder="918178952837" maxlength="16" />
+          <p class="helper-note">
+            Country code + number (no + or spaces). Customers' orders + profile details will arrive directly on this WhatsApp.
+          </p>
+        </div>
+
+        <div class="field">
+          <label class="section-label" for="dish-select">Starting Dish</label>
+          <select id="dish-select">
+            <option value="">Default (0° Moong Dal Chilla)</option>
+          </select>
+        </div>
+
+        <div>
+          <span class="section-label">Card Theme</span>
+          <div class="theme-grid">
+            <button class="theme-btn active" data-theme="sunset">
+              <span class="swatch" style="background: linear-gradient(135deg, #ff6e1a, #ffa82e)"></span>
+              Mango Sunset
+            </button>
+            <button class="theme-btn" data-theme="ivory">
+              <span class="swatch" style="background: linear-gradient(135deg, #fffaf2, #ff8824)"></span>
+              Clean Cream
+            </button>
+            <button class="theme-btn" data-theme="obsidian">
+              <span class="swatch" style="background: linear-gradient(135deg, #16131c, #dca84a)"></span>
+              Royal Dark
+            </button>
+            <button class="theme-btn" data-theme="emerald">
+              <span class="swatch" style="background: linear-gradient(135deg, #158a54, #2bbd76)"></span>
+              Fresh Mint
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <span class="section-label">QR Style</span>
+          <div class="style-pills">
+            <button class="style-pill active" data-style="rounded">Rounded</button>
+            <button class="style-pill" data-style="diamond">Diamonds</button>
+            <button class="style-pill" data-style="classic">Classic</button>
+          </div>
+        </div>
+
+        <div class="export-actions">
+          <button id="download-png-btn" class="btn-primary">↓ Download Table Card (PNG)</button>
+          <div class="btn-row">
+            <button id="download-svg-btn" class="btn-secondary">↓ Vector QR (SVG)</button>
+            <button id="print-btn" class="btn-secondary">⎙ Print Card</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="preview-stage">
+        <div class="preview-card-wrap">
+          <canvas id="qr-card-canvas"></canvas>
+        </div>
+        <div class="scan-meta">
+          <span class="scan-pill">Level H (30% Recovery)</span>
+          <span class="scan-pill">Encoded: <strong id="encoded-url-preview"></strong></span>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="/src/qrStudio.js"></script>
+  </body>
+</html>

@@ -1,0 +1,6 @@
+node_modules/
+dist/
+.cache-raw-glbs/
+.cache-raw-glbs-extra/
+.DS_Store
+*.log

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Barbeque Brothers — Sector 132, Noida | 3D Interactive Menu</title>
+    <link rel="icon" type="image/png" href="./assets/bbq-brothers-logo.png" />
+  </head>
+  <body>
+    <div id="studio-backdrop" class="studio-backdrop"></div>
+    <div id="bg-watermark" class="bg-watermark" aria-hidden="true">MOONG DAL CHILLA</div>
+    <div id="canvas-container"></div>
+
+    <!-- Ultra-Clean Minimal Corner Nav -->
+    <header class="top-nav">
+      <div class="brand-pill">
+        <img class="brand-logo" src="./assets/bbq-brothers-logo.png" alt="Barbeque Brothers Logo" />
+        <div class="brand-stack">
+          <span id="brand-text">Barbeque Brothers</span>
+          <span class="brand-subline">Sector 132, Noida • <a href="tel:+918178952837" class="brand-tel">8178952837</a></span>
+        </div>
+      </div>
+      <div class="nav-actions">
+        <a href="./qr.html" class="soft-pill">QR Code</a>
+        <button id="cart-toggle-btn" class="soft-pill">
+          <span>Tray</span>
+          <span id="cart-badge" class="tray-count">0</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Minimal Side Rotation Arrows -->
+    <button id="prev-btn" class="arrow-btn prev" aria-label="Previous Dish">‹</button>
+    <button id="next-btn" class="arrow-btn next" aria-label="Next Dish">›</button>
+
+    <!-- All Dish Text & Controls Cleanly Unified at Bottom -->
+    <footer class="bottom-bar">
+      <div class="dish-info-block">
+        <div class="dish-headline-row">
+          <h1 id="dish-name" class="hero-title">Moong Dal Chilla</h1>
+          <span id="dish-price-inline" class="hero-price">₹120</span>
+        </div>
+        <div class="hero-meta">
+          <span id="veg-dot" class="veg-dot"></span>
+          <span id="dish-hindi" class="hindi-label">मूंग दाल चीला</span>
+          <span class="meta-sep">|</span>
+          <span id="plate-counter">01 / 07</span>
+        </div>
+        <p id="dish-tagline" class="dish-tagline">Golden lentil crepes • Fresh coriander & ginger • Mint chutney</p>
+      </div>
+
+      <div class="bottom-controls">
+        <button id="layers-btn" class="layers-pill" title="Explode Floating Layers">✦ Layers</button>
+        <div id="dot-dial" class="dot-dial" aria-label="7 Signature Dishes"></div>
+        <button id="add-order-btn" class="order-cta">+ Add • ₹120</button>
+      </div>
+    </footer>
+
+    <!-- Clean Slide-Over Order Tray with Customer Profile & WhatsApp Order -->
+    <div id="drawer-backdrop" class="drawer-backdrop"></div>
+    <aside id="order-drawer" class="order-drawer">
+      <div class="drawer-header">
+        <div class="drawer-brand">
+          <img class="drawer-logo" src="./assets/bbq-brothers-logo.png" alt="BBQ Brothers" />
+          <h2>Your Tray</h2>
+        </div>
+        <button id="close-drawer-btn" class="close-drawer-btn" aria-label="Close Tray">✕</button>
+      </div>
+
+      <div class="drawer-scroll">
+        <div id="drawer-list" class="drawer-list"></div>
+
+        <!-- Clean Customer Profile Form -->
+        <form id="profile-form" class="profile-section" novalidate>
+          <div class="profile-heading">Your Details (for WhatsApp Order)</div>
+          <div class="profile-grid">
+            <input
+              id="cust-name"
+              class="profile-input"
+              type="text"
+              placeholder="Your Full Name *"
+              autocomplete="name"
+              required
+            />
+            <input
+              id="cust-phone"
+              class="profile-input"
+              type="tel"
+              placeholder="Mobile Number (10 digits) *"
+              autocomplete="tel"
+              required
+            />
+            <input
+              id="cust-table"
+              class="profile-input"
+              type="text"
+              placeholder="Table No. or Delivery Address *"
+              required
+            />
+            <input
+              id="cust-note"
+              class="profile-input"
+              type="text"
+              placeholder="Cooking note (optional, e.g. Less spicy)"
+            />
+          </div>
+          <p id="profile-error" class="profile-error" role="alert"></p>
+        </form>
+
+        <!-- Post-Order Confirmation Card (shown after placing order) -->
+        <div id="order-success-box" class="order-success-box" hidden>
+          <div class="success-badge">✓ Order Ready on WhatsApp</div>
+          <div id="success-order-id" class="success-order-id">Order #Z3D-0000</div>
+          <p class="success-hint">
+            Order aur aapki profile details WhatsApp par bhej di gayi hain. Agar WhatsApp auto-open na hua ho to niche click karein:
+          </p>
+          <div class="success-actions">
+            <a id="reopen-wa-link" class="wa-open-link" href="#" target="_blank" rel="noopener noreferrer">
+              Open WhatsApp Message
+            </a>
+            <button id="copy-order-btn" type="button" class="copy-order-btn">Copy Summary</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="drawer-footer">
+        <div class="bill-breakdown">
+          <div class="bill-row">
+            <span>Items Subtotal</span>
+            <span id="drawer-subtotal">₹0</span>
+          </div>
+          <div class="bill-row muted">
+            <span>GST (5%)</span>
+            <span id="drawer-gst">₹0</span>
+          </div>
+          <div class="total-line">
+            <span>Grand Total</span>
+            <span id="drawer-total">₹0</span>
+          </div>
+        </div>
+        <button id="place-order-btn" type="button" class="confirm-btn wa-btn">
+          <span>Place Order on WhatsApp</span>
+        </button>
+      </div>
+    </aside>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

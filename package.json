@@ -1,0 +1,19 @@
+{
+  "name": "indian-3d-qr-menu",
+  "version": "1.0.0",
+  "description": "ZAIKA 3D — Interactive 3D Indian Restaurant Menu with Professional QR Code Studio",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview --host",
+    "generate-qr": "node scripts/generate-qr-assets.mjs"
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "sharp": "^0.35.6",
+    "vite": "^6.2.0"
+  }
+}
