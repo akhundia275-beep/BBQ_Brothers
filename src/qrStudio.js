@@ -107,7 +107,15 @@ DISHES.forEach((d, i) => {
   dishSelect.appendChild(opt);
 });
 
-const defaultMenuUrl = new URL('./index.html', window.location.href).href.replace(/\/index\.html$/, '/');
+// Never default to `localhost` (phones cannot scan localhost!): swap to real LAN IP in local dev, or use live HTTPS origin when deployed
+let defaultMenuUrl = new URL('./index.html', window.location.href).href.replace(/\/index\.html$/, '/');
+if (
+  (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') &&
+  typeof __LOCAL_LAN_IP__ !== 'undefined' &&
+  __LOCAL_LAN_IP__ !== 'localhost'
+) {
+  defaultMenuUrl = defaultMenuUrl.replace(window.location.hostname, __LOCAL_LAN_IP__);
+}
 urlInput.value = defaultMenuUrl;
 
 function getFinalUrl() {
