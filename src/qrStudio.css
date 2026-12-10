@@ -283,8 +283,31 @@ body {
 }
 
 @media (max-width: 920px) {
+  .studio-header {
+    padding: 12px 14px;
+    gap: 10px;
+  }
+  .studio-brand h1 {
+    font-size: 17px;
+  }
+  .studio-brand p {
+    font-size: 10.5px;
+  }
+  .back-btn {
+    padding: 8px 13px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
   .studio-layout {
     grid-template-columns: 1fr;
+    padding: 16px 14px 36px;
+    gap: 18px;
+  }
+  .controls-panel {
+    padding: 18px;
+  }
+  .preview-card-wrap {
+    padding: 14px;
   }
 }
 

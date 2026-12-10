@@ -3,12 +3,12 @@
 
 export const SHARED_SVG_DEFS = `
   <defs>
-    <filter id="softShadow" x="-25%" y="-25%" width="150%" height="160%">
-      <feDropShadow dx="0" dy="18" stdDeviation="16" flood-color="#5c2204" flood-opacity="0.28" />
-    </filter>
-    <filter id="itemShadow" x="-30%" y="-30%" width="160%" height="160%">
-      <feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#4d1a02" flood-opacity="0.28" />
-    </filter>
+    <!-- Pure GPU-friendly radial shadow gradient (replaces slow CPU feDropShadow filters for locked 60fps on mobile!) -->
+    <radialGradient id="floorShadowGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#6b2804" stop-opacity="0.34" />
+      <stop offset="65%" stop-color="#6b2804" stop-opacity="0.14" />
+      <stop offset="100%" stop-color="#6b2804" stop-opacity="0" />
+    </radialGradient>
 
     <!-- Studio Ceramic & Plate Gradients -->
     <radialGradient id="plateRim" cx="35%" cy="28%" r="72%">
@@ -139,8 +139,9 @@ const STEAM_SVG = `
 
 function plateBase(cx = 280, cy = 302, rx = 224, ry = 102, fill = 'url(#plateRim)') {
   return `
-    <g class="layer-plate" filter="url(#softShadow)">
-      <ellipse cx="${cx}" cy="${cy + 14}" rx="${rx}" ry="${ry}" fill="#b8a898" opacity="0.4" />
+    <g class="layer-plate">
+      <ellipse cx="${cx}" cy="${cy + 26}" rx="${rx * 1.06}" ry="${ry * 0.96}" fill="url(#floorShadowGrad)" />
+      <ellipse cx="${cx}" cy="${cy + 11}" rx="${rx}" ry="${ry}" fill="#bfa992" opacity="0.55" />
       <ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${fill}" stroke="#ffffff" stroke-width="3.5" />
       <ellipse cx="${cx}" cy="${cy - 3}" rx="${rx * 0.78}" ry="${ry * 0.72}" fill="url(#plateWell)" />
       <path d="M${cx - rx * 0.85} ${cy - 8} A${rx * 0.88} ${ry * 0.88} 0 0 1 ${cx + rx * 0.65} ${cy - ry * 0.72}" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity="0.78" />
@@ -150,7 +151,7 @@ function plateBase(cx = 280, cy = 302, rx = 224, ry = 102, fill = 'url(#plateRim
 
 function smallBowl(x, y, fillUrl, r = 46, bowlFill = 'url(#plateRim)') {
   return `
-    <g transform="translate(${x} ${y})" filter="url(#itemShadow)">
+    <g transform="translate(${x} ${y})">
       <path d="M-${r} 0 C-${r} ${r * 0.86}, -${r * 0.58} ${r * 1.04}, 0 ${r * 1.04} C${r * 0.58} ${r * 1.04}, ${r} ${r * 0.86}, ${r} 0 Z" fill="${bowlFill}" />
       <ellipse cx="0" cy="0" rx="${r}" ry="${r * 0.48}" fill="${bowlFill}" stroke="#ffffff" stroke-width="2" />
       <ellipse cx="0" cy="2" rx="${r * 0.86}" ry="${r * 0.39}" fill="${fillUrl}" />
@@ -170,7 +171,7 @@ function mintLeaf(x, y, rot = 0, sc = 1) {
 
 function onionRing(x, y, sc = 1) {
   return `
-    <g transform="translate(${x} ${y}) scale(${sc})" filter="url(#itemShadow)">
+    <g transform="translate(${x} ${y}) scale(${sc})">
       <ellipse cx="0" cy="0" rx="34" ry="18" fill="none" stroke="#9e1f5e" stroke-width="8" />
       <ellipse cx="0" cy="0" rx="28" ry="14" fill="none" stroke="#fff0f7" stroke-width="4.5" />
       <ellipse cx="0" cy="0" rx="18" ry="9" fill="none" stroke="#bd3378" stroke-width="3.5" />
@@ -180,7 +181,7 @@ function onionRing(x, y, sc = 1) {
 
 function lemonHalf(x, y, rot = 0, sc = 1) {
   return `
-    <g transform="translate(${x} ${y}) rotate(${rot}) scale(${sc})" filter="url(#itemShadow)">
+    <g transform="translate(${x} ${y}) rotate(${rot}) scale(${sc})">
       <ellipse cx="0" cy="4" rx="28" ry="26" fill="#ffd226" />
       <ellipse cx="0" cy="0" rx="25" ry="23" fill="#fffbe8" />
       <ellipse cx="0" cy="0" rx="21" ry="19" fill="#ffe652" />
@@ -202,7 +203,7 @@ export const VECTOR_DISHES = {
       ${plateBase(280, 304, 224, 102, 'url(#slatePlate)')}
 
       <!-- 3 Stacked Half-Folded Golden Moong Dal Chillas -->
-      <g class="layer-food" filter="url(#itemShadow)">
+      <g class="layer-food">
         ${[
           { x: 266, y: 248, rot: -16 },
           { x: 292, y: 274, rot: -12 },
@@ -248,7 +249,7 @@ export const VECTOR_DISHES = {
       ${plateBase(280, 296, 224, 110, 'url(#plateRim)')}
 
       <!-- Back & Middle Rows of Halved Boiled Eggs -->
-      <g class="layer-food" filter="url(#itemShadow)">
+      <g class="layer-food">
         ${[
           [184, 240, -14], [254, 224, 6], [326, 226, 12], [388, 250, 22],
           [148, 296, -24], [220, 286, -8], [296, 286, 8], [372, 296, 18],
@@ -267,7 +268,7 @@ export const VECTOR_DISHES = {
       </g>
 
       <!-- Front Hero Halved Eggs + Cracked Black Pepper & Salt Garnish (Top Flying Layer) -->
-      <g class="layer-top" filter="url(#itemShadow)">
+      <g class="layer-top">
         ${[
           [214, 344, -10], [308, 344, 12],
         ]
@@ -297,7 +298,8 @@ export const VECTOR_DISHES = {
   'masala-dosa': () => `
     <svg viewBox="0 0 560 440" class="dish-svg" xmlns="http://www.w3.org/2000/svg">
       <!-- Plate & Lush Banana Leaf -->
-      <g class="layer-plate" filter="url(#softShadow)">
+      <g class="layer-plate">
+        <ellipse cx="280" cy="330" rx="242" ry="96" fill="url(#floorShadowGrad)" />
         <ellipse cx="280" cy="306" rx="228" ry="104" fill="url(#steelRim)" stroke="#ffffff" stroke-width="3" />
         <ellipse cx="280" cy="298" rx="200" ry="88" fill="url(#bananaLeaf)" />
         <path d="M90 298 Q280 288 470 298" stroke="#9cf296" stroke-width="4" opacity="0.52" fill="none" />
@@ -311,7 +313,7 @@ export const VECTOR_DISHES = {
       </g>
 
       <!-- Giant Crisp Rolled Golden Dosa Crepe -->
-      <g class="layer-food" filter="url(#itemShadow)">
+      <g class="layer-food">
         <!-- Spiced Yellow Potato Masala peeking from right wide opening (matching reference!) -->
         <ellipse cx="332" cy="292" rx="46" ry="38" fill="#f7be20" stroke="#c77e0a" stroke-width="2" />
         <circle cx="322" cy="284" r="5" fill="#216e27" />
@@ -345,7 +347,8 @@ export const VECTOR_DISHES = {
   'idli-sambar': () => `
     <svg viewBox="0 0 560 440" class="dish-svg" xmlns="http://www.w3.org/2000/svg">
       <!-- Deep White Ceramic Sambar Bowl -->
-      <g class="layer-plate" filter="url(#softShadow)">
+      <g class="layer-plate">
+        <ellipse cx="280" cy="368" rx="190" ry="62" fill="url(#floorShadowGrad)" />
         <path d="M108 236 C116 346, 186 388, 280 388 C374 388, 444 346, 452 236 Z" fill="url(#plateRim)" />
         <ellipse cx="280" cy="236" rx="172" ry="96" fill="url(#plateRim)" stroke="#ffffff" stroke-width="4" />
         <ellipse cx="280" cy="240" rx="154" ry="82" fill="url(#sambarGrad)" />
@@ -359,7 +362,7 @@ export const VECTOR_DISHES = {
       </g>
 
       <!-- 3 Fluffy Pillowy Steamed White Idlis (Main Food Layer) -->
-      <g class="layer-food" filter="url(#itemShadow)">
+      <g class="layer-food">
         ${[
           [304, 200], [202, 246], [334, 272],
         ]
@@ -403,7 +406,7 @@ export const VECTOR_DISHES = {
       ${plateBase(280, 304, 226, 104, 'url(#plateRim)')}
 
       <!-- Two Stacked Golden Ghee-Brushed Aloo Parathas -->
-      <g class="layer-food" filter="url(#itemShadow)">
+      <g class="layer-food">
         <!-- Back Paratha -->
         <ellipse cx="242" cy="272" rx="132" ry="78" fill="url(#parathaGrad)" stroke="#9e6318" stroke-width="2.5" />
         <!-- Front Hero Paratha -->
@@ -456,7 +459,8 @@ export const VECTOR_DISHES = {
   'pav-bhaji': () => `
     <svg viewBox="0 0 560 440" class="dish-svg" xmlns="http://www.w3.org/2000/svg">
       <!-- Plate & Side Pav Plate -->
-      <g class="layer-plate" filter="url(#softShadow)">
+      <g class="layer-plate">
+        <ellipse cx="264" cy="356" rx="220" ry="66" fill="url(#floorShadowGrad)" />
         <ellipse cx="364" cy="252" rx="134" ry="56" fill="url(#plateRim)" stroke="#ffffff" stroke-width="3" />
         <!-- Main White Bhaji Bowl -->
         <path d="M68 232 C76 322, 134 352, 212 352 C290 352, 348 322, 356 232 Z" fill="url(#plateRim)" />
@@ -464,7 +468,7 @@ export const VECTOR_DISHES = {
       </g>
 
       <!-- Rich Spiced Bhaji & Two Pillowy Golden Butter-Toasted Pav Buns -->
-      <g class="layer-food" filter="url(#itemShadow)">
+      <g class="layer-food">
         <!-- Rich Spiced Vegetable Bhaji -->
         <ellipse cx="212" cy="234" rx="128" ry="54" fill="url(#bhajiGrad)" />
         <!-- Bhaji organic texture highlights -->
@@ -489,7 +493,7 @@ export const VECTOR_DISHES = {
       <!-- Melting Butter Pat, Mint Sprig, Lemon Half & 3 Mini Accompaniment Bowls (Top Flying Layer) -->
       <g class="layer-top">
         <!-- Melting Butter Pat on Bhaji -->
-        <g transform="translate(220 236) rotate(-10)" filter="url(#itemShadow)">
+        <g transform="translate(220 236) rotate(-10)">
           <rect x="-26" y="-14" width="52" height="28" rx="7" fill="#ffea78" stroke="#edc034" stroke-width="2" />
           <rect x="-18" y="-9" width="28" height="9" rx="4" fill="#fffce0" opacity="0.85" />
         </g>
@@ -519,14 +523,15 @@ export const VECTOR_DISHES = {
   'kathi-roll': () => `
     <svg viewBox="0 0 560 440" class="dish-svg" xmlns="http://www.w3.org/2000/svg">
       <!-- Sleek Rectangular White Platter -->
-      <g class="layer-plate" filter="url(#softShadow)">
+      <g class="layer-plate">
+        <ellipse cx="280" cy="382" rx="236" ry="54" fill="url(#floorShadowGrad)" />
         <rect x="56" y="244" width="448" height="148" rx="34" fill="#cfc7bc" />
         <rect x="56" y="232" width="448" height="148" rx="34" fill="url(#plateRim)" stroke="#ffffff" stroke-width="3.5" />
         <rect x="78" y="248" width="404" height="116" rx="22" fill="url(#plateWell)" />
       </g>
 
       <!-- 3 Plump Charred Kathi Rolls Angled Across the Platter -->
-      <g class="layer-food" filter="url(#itemShadow)">
+      <g class="layer-food">
         ${[
           { x: 162, y: 234, sc: 0.92 },
           { x: 266, y: 264, sc: 1.0 },

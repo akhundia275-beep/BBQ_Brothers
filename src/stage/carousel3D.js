@@ -1,13 +1,12 @@
 import { DISHES } from '../data/dishes.js';
 import { SHARED_SVG_DEFS, getDishIllustrationSvg } from '../illustrations/index.js';
 
-const STEP_DEG = 360 / DISHES.length; // ~51.4° per plate for 7 dishes
+const STEP_DEG = 360 / DISHES.length;
 
 export class InteractiveVector3DStage {
   constructor(container, callbacks = {}) {
     this.container = container;
     this.onDishChange = callbacks.onDishChange || (() => {});
-    this.onAngleUpdate = callbacks.onAngleUpdate || (() => {});
 
     this.activeIndex = 0;
     this.currentAngle = 0;
@@ -15,37 +14,37 @@ export class InteractiveVector3DStage {
     this.isDragging = false;
     this.dragMoved = false;
     this.startX = 0;
+    this.startY = 0;
     this.lastX = 0;
-    this.velocity = 0;
+    this.dragTotalX = 0;
     this.tiltX = 0;
     this.tiltY = 0;
     this.targetTiltX = 0;
     this.targetTiltY = 0;
-
     this.exploded = false;
+    this.rafId = null;
+    this.isFinePointer = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
+
     this.cards = [];
     this._mountDom();
     this._bindEvents();
+    this._renderFrame();
     this._triggerLandAnimation(0);
-    this._animate();
   }
 
   _mountDom() {
     this.container.innerHTML = '';
 
-    // Inject ONE shared SVG defs bank so all 12 3D-style vector dishes share gradients & shadows with zero ID conflicts
     const defsHost = document.createElement('div');
     defsHost.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden;pointer-events:none;';
     defsHost.setAttribute('aria-hidden', 'true');
     defsHost.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0">${SHARED_SVG_DEFS}</svg>`;
     this.container.appendChild(defsHost);
 
-    // Subtle glowing warm studio aura behind the hero plate
     const aura = document.createElement('div');
     aura.className = 'hero-stage-aura';
     this.container.appendChild(aura);
 
-    // 3D Stage viewport
     this.stageEl = document.createElement('div');
     this.stageEl.className = 'vector-3d-stage';
     this.container.appendChild(this.stageEl);
@@ -72,8 +71,15 @@ export class InteractiveVector3DStage {
         index: idx,
         el: card,
         tiltWrap: card.querySelector('.dish-tilt-wrap'),
+        landTimer: null,
       });
     });
+  }
+
+  _wake() {
+    if (this.rafId === null) {
+      this.rafId = requestAnimationFrame(() => this._loop());
+    }
   }
 
   _bindEvents() {
@@ -82,32 +88,41 @@ export class InteractiveVector3DStage {
       this.isDragging = true;
       this.dragMoved = false;
       const cx = e.touches ? e.touches[0].clientX : e.clientX;
+      const cy = e.touches ? e.touches[0].clientY : e.clientY;
       this.startX = cx;
+      this.startY = cy;
       this.lastX = cx;
-      this.velocity = 0;
+      this.dragTotalX = 0;
+      this._wake();
     };
 
     const onMove = (e) => {
       const cx = e.touches ? e.touches[0].clientX : e.clientX;
       const cy = e.touches ? e.touches[0].clientY : e.clientY;
 
-      // Interactive 3D parallax tilt on pointer move
-      if (!e.touches) {
+      // Desktop-only subtle 3D tilt parallax (zero cost on mobile touchscreens)
+      if (!e.touches && this.isFinePointer) {
         const nx = (cx / window.innerWidth - 0.5) * 2;
         const ny = (cy / window.innerHeight - 0.5) * 2;
-        this.targetTiltY = nx * 12;
-        this.targetTiltX = -ny * 9;
+        this.targetTiltY = nx * 10;
+        this.targetTiltX = -ny * 7;
+        this._wake();
       }
 
       if (!this.isDragging) return;
       const dx = cx - this.lastX;
       this.lastX = cx;
-      if (Math.abs(cx - this.startX) > 6) this.dragMoved = true;
+      this.dragTotalX = cx - this.startX;
 
-      const deltaDeg = -dx * 0.24;
-      this.targetAngle += deltaDeg;
-      this.velocity = deltaDeg;
+      if (Math.abs(this.dragTotalX) > 6) {
+        this.dragMoved = true;
+      }
+
+      // Direct 1:1 finger tracking with smooth sensitivity
+      const sensitivity = window.innerWidth < 720 ? 0.3 : 0.22;
+      this.targetAngle += -dx * sensitivity;
       this._syncActiveFromAngle(this.targetAngle);
+      this._wake();
     };
 
     const onUp = () => {
@@ -115,21 +130,30 @@ export class InteractiveVector3DStage {
       this.isDragging = false;
       if (!this.dragMoved) return;
 
-      const projected = this.targetAngle + this.velocity * 5;
-      const snappedStep = Math.round(projected / STEP_DEG);
-      this.targetAngle = snappedStep * STEP_DEG;
+      // Crisp native-app quick-flick snap: a quick >32px swipe advances cleanly by 1 dish
+      const currentSnap = Math.round(this.targetAngle / STEP_DEG);
+      let nextStep = currentSnap;
+      const startStep = Math.round((this.targetAngle + this.dragTotalX * (window.innerWidth < 720 ? 0.3 : 0.22)) / STEP_DEG);
+      if (nextStep === startStep && Math.abs(this.dragTotalX) > 32) {
+        nextStep += this.dragTotalX < 0 ? 1 : -1;
+      }
+
+      this.targetAngle = nextStep * STEP_DEG;
       this._syncActiveFromAngle(this.targetAngle);
+      this._wake();
+
       setTimeout(() => {
         this.dragMoved = false;
       }, 40);
     };
 
     this.container.addEventListener('mousedown', onDown);
-    window.addEventListener('mousemove', onMove);
-    window.addEventListener('mouseup', onUp);
+    window.addEventListener('mousemove', onMove, { passive: true });
+    window.addEventListener('mouseup', onUp, { passive: true });
     this.container.addEventListener('touchstart', onDown, { passive: true });
-    window.addEventListener('touchmove', onMove, { passive: true });
+    this.container.addEventListener('touchmove', onMove, { passive: true });
     window.addEventListener('touchend', onUp, { passive: true });
+    window.addEventListener('resize', () => this._renderFrame(), { passive: true });
 
     let wheelLock = 0;
     this.container.addEventListener(
@@ -137,7 +161,7 @@ export class InteractiveVector3DStage {
       (e) => {
         e.preventDefault();
         const now = performance.now();
-        if (now - wheelLock < 190) return;
+        if (now - wheelLock < 180) return;
         wheelLock = now;
         this.stepDish(e.deltaY > 0 || e.deltaX > 0 ? 1 : -1);
       },
@@ -154,7 +178,7 @@ export class InteractiveVector3DStage {
     card.el.classList.add('just-landed');
     card.landTimer = setTimeout(() => {
       card.el.classList.remove('just-landed');
-    }, 980);
+    }, 900);
   }
 
   setExploded(enabled) {
@@ -194,63 +218,78 @@ export class InteractiveVector3DStage {
       this._triggerLandAnimation(targetIdx);
       this.onDishChange(targetIdx, DISHES[targetIdx]);
     }
+    this._wake();
   }
 
   stepDish(delta) {
     this.selectDish(this.activeIndex + delta);
   }
 
-  _animate() {
-    requestAnimationFrame(() => this._animate());
-
-    // Silky spring easing
-    this.currentAngle += (this.targetAngle - this.currentAngle) * 0.12;
-    this.tiltX += (this.targetTiltX - this.tiltX) * 0.08;
-    this.tiltY += (this.targetTiltY - this.tiltY) * 0.08;
-
-    const displayDeg = ((Math.round(this.currentAngle) % 360) + 360) % 360;
-    this.onAngleUpdate(displayDeg);
-
+  _renderFrame() {
     const vw = window.innerWidth;
     const isMobile = vw < 720;
-    const spreadX = isMobile ? vw * 0.62 : Math.min(vw * 0.37, 460);
+    const spreadX = isMobile ? vw * 0.72 : Math.min(vw * 0.42, 460);
 
     this.cards.forEach((card) => {
-      // Shortest signed angular offset (-180 .. +180) from active front position
-      let relDeg = ((card.index * STEP_DEG - this.currentAngle) % 360 + 540) % 360 - 180;
+      const relDeg = ((card.index * STEP_DEG - this.currentAngle) % 360 + 540) % 360 - 180;
       const absDeg = Math.abs(relDeg);
 
-      if (absDeg > 112) {
-        card.el.style.opacity = '0';
-        card.el.style.pointerEvents = 'none';
+      if (absDeg > 110) {
         card.el.style.visibility = 'hidden';
+        card.el.style.pointerEvents = 'none';
         return;
       }
 
       card.el.style.visibility = 'visible';
-      const norm = relDeg / STEP_DEG; // 0 = center hero, -1 = left neighbor, +1 = right neighbor
+      const norm = relDeg / STEP_DEG;
       const absNorm = Math.abs(norm);
 
-      // Smooth curved 3D carousel arc: center hero pops big & sharp, neighbors arc softly blurred on left/right
-      const x = Math.sin((norm * 0.54)) * spreadX * 1.95;
-      const y = absNorm * (isMobile ? 28 : 42);
-      const z = -absNorm * 220;
-      const scale = Math.max(0.45, 1.06 - absNorm * 0.42);
-      const rotY = -norm * 22;
-      const blurPx = absNorm < 0.08 ? 0 : Math.min(7, (absNorm - 0.05) * 4.8);
-      const opacity = Math.max(0, 1 - Math.max(0, absNorm - 0.72) * 0.75);
+      // Pure GPU compositor transforms ONLY (no dynamic CSS blur per frame -> locked 60fps on every phone!)
+      const x = Math.sin(norm * 0.58) * spreadX * 1.75;
+      const y = absNorm * (isMobile ? 16 : 32);
+      const scale = Math.max(0.48, 1.02 - absNorm * 0.44);
+      const opacity = Math.max(0, 1 - Math.max(0, absNorm - 0.55) * 0.85);
 
       card.el.style.opacity = opacity.toFixed(3);
       card.el.style.zIndex = String(Math.round(100 - absDeg));
-      card.el.style.pointerEvents = absNorm < 1.35 ? 'auto' : 'none';
-      card.el.style.filter = blurPx > 0.1 ? `blur(${blurPx.toFixed(1)}px)` : 'none';
-      card.el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${z.toFixed(1)}px) rotateY(${rotY.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
+      card.el.style.pointerEvents = absNorm < 1.3 ? 'auto' : 'none';
+      card.el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
 
       const isHero = absNorm < 0.35;
       card.el.classList.toggle('is-hero', isHero);
-      card.tiltWrap.style.transform = isHero
-        ? `rotateX(${this.tiltX.toFixed(2)}deg) rotateY(${this.tiltY.toFixed(2)}deg)`
-        : 'rotateX(0deg) rotateY(0deg)';
+      card.el.classList.toggle('is-side', !isHero);
+
+      if (this.isFinePointer) {
+        card.tiltWrap.style.transform = isHero
+          ? `rotateX(${this.tiltX.toFixed(2)}deg) rotateY(${this.tiltY.toFixed(2)}deg)`
+          : 'none';
+      }
     });
+  }
+
+  _loop() {
+    const angleDiff = this.targetAngle - this.currentAngle;
+    const tiltXDiff = this.targetTiltX - this.tiltX;
+    const tiltYDiff = this.targetTiltY - this.tiltY;
+
+    this.currentAngle += angleDiff * 0.18;
+    this.tiltX += tiltXDiff * 0.1;
+    this.tiltY += tiltYDiff * 0.1;
+
+    this._renderFrame();
+
+    const settled =
+      !this.isDragging &&
+      Math.abs(angleDiff) < 0.04 &&
+      Math.abs(tiltXDiff) < 0.04 &&
+      Math.abs(tiltYDiff) < 0.04;
+
+    if (settled) {
+      this.currentAngle = this.targetAngle;
+      this._renderFrame();
+      this.rafId = null;
+    } else {
+      this.rafId = requestAnimationFrame(() => this._loop());
+    }
   }
 }
