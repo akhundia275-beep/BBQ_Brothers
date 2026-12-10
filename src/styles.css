@@ -208,8 +208,8 @@ body {
 
 .hero-stage-aura {
   position: absolute;
-  width: min(380px, 72vw, 48dvh);
-  height: min(380px, 72vw, 48dvh);
+  width: min(480px, 82vw, 58dvh);
+  height: min(480px, 82vw, 58dvh);
   border-radius: 50%;
   background: radial-gradient(circle, rgba(255, 196, 77, 0.48) 0%, rgba(255, 138, 43, 0.12) 55%, transparent 74%);
   pointer-events: none;
@@ -225,7 +225,7 @@ body {
 
 .vector-dish-card {
   position: absolute;
-  width: min(460px, 84vw, 56dvh);
+  width: min(560px, 92vw, 66dvh);
   will-change: transform, opacity;
   cursor: pointer;
 }
@@ -942,7 +942,7 @@ body {
 /* Extra-short landscape / compact phone viewports */
 @media (max-height: 620px) {
   .vector-dish-card {
-    width: min(360px, 74vw, 46dvh);
+    width: min(420px, 84vw, 54dvh);
   }
   .dish-tagline {
     display: none;

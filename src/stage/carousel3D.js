@@ -247,7 +247,7 @@ export class InteractiveVector3DStage {
       // Pure GPU compositor transforms ONLY (no dynamic CSS blur per frame -> locked 60fps on every phone!)
       const x = Math.sin(norm * 0.58) * spreadX * 1.75;
       const y = absNorm * (isMobile ? 16 : 32);
-      const scale = Math.max(0.48, 1.02 - absNorm * 0.44);
+      const scale = Math.max(0.5, 1.08 - absNorm * 0.44);
       const opacity = Math.max(0, 1 - Math.max(0, absNorm - 0.55) * 0.85);
 
       card.el.style.opacity = opacity.toFixed(3);
