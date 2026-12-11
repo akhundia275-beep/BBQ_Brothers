@@ -3,8 +3,8 @@
 Interactive 3D-style rotating digital menu, QR Code Studio, and direct WhatsApp ordering system for **Barbeque Brothers (Sector 132, Noida)**.
 
 ## Live Links
-- **3D Interactive Menu:** https://akhundia275-beep.github.io/barbeque-brothers-3d-menu/?table=01&wa=918178952837
-- **QR Code Studio:** https://akhundia275-beep.github.io/barbeque-brothers-3d-menu/qr.html
+- **3D Interactive Menu:** https://akhundia275-beep.github.io/BBQ_Brothers/?table=01&wa=918178952837
+- **QR Code Studio:** https://akhundia275-beep.github.io/BBQ_Brothers/qr.html
 
 ## Features
 - 7 signature dishes with 3D-style vector illustrations & Flying Separated Layers animation (`✦ Layers`)
