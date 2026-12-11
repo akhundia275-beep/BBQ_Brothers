@@ -236,9 +236,12 @@ function renderCart() {
       const row = document.createElement('div');
       row.className = 'cart-row';
       row.innerHTML = `
-        <div>
-          <div style="font-weight:700;font-size:14px;">${dish.name}</div>
-          <div style="font-size:12px;color:#b85814;">${RESTAURANT_CONFIG.currency}${dish.price} × ${qty} = ${RESTAURANT_CONFIG.currency}${dish.price * qty}</div>
+        <div class="cart-item-main">
+          <img class="cart-thumb" src="${dish.photoUrl}" alt="${dish.name}" width="44" height="44" />
+          <div>
+            <div style="font-weight:700;font-size:14px;">${dish.name}</div>
+            <div style="font-size:12px;color:#b85814;">${RESTAURANT_CONFIG.currency}${dish.price} × ${qty} = ${RESTAURANT_CONFIG.currency}${dish.price * qty}</div>
+          </div>
         </div>
         <div class="qty-controls">
           <button class="qty-btn" data-act="dec" data-id="${dish.id}">−</button>

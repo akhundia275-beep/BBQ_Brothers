@@ -1,7 +1,56 @@
 import { DISHES } from '../data/dishes.js';
-import { SHARED_SVG_DEFS, getDishIllustrationSvg } from '../illustrations/index.js';
 
 const STEP_DEG = 360 / DISHES.length;
+
+function renderPhotoDishMarkup(dish) {
+  const steamMarkup = dish.hasSteam
+    ? `<svg class="photo-steam-svg" viewBox="0 0 220 120" aria-hidden="true">
+         <path class="steam-wisp s1" d="M72 104 Q60 72 76 44 Q88 22 72 6" fill="none" stroke="rgba(255,255,255,0.82)" stroke-width="5" stroke-linecap="round"/>
+         <path class="steam-wisp s2" d="M110 108 Q126 74 108 42 Q96 20 112 4" fill="none" stroke="rgba(255,255,255,0.88)" stroke-width="5.5" stroke-linecap="round"/>
+         <path class="steam-wisp s3" d="M148 104 Q136 72 152 44 Q164 22 148 8" fill="none" stroke="rgba(255,255,255,0.78)" stroke-width="4.5" stroke-linecap="round"/>
+       </svg>`
+    : '';
+
+  const dietClass = dish.veg ? 'is-veg' : 'is-nonveg';
+  const dietText = dish.veg ? 'VEG' : 'NON-VEG';
+
+  return `
+    <div class="photo-dish-stage">
+      <div class="layer-plate" aria-hidden="true">
+        <div class="plate-floor-shadow"></div>
+        <div class="plate-charger">
+          <div class="plate-inner-rim"></div>
+        </div>
+      </div>
+
+      <div class="layer-food">
+        <div class="dish-photo-frame">
+          <img
+            class="dish-photo"
+            src="${dish.photoUrl}"
+            alt="${dish.name}"
+            width="760"
+            height="760"
+            loading="eager"
+            decoding="async"
+            draggable="false"
+          />
+          <div class="dish-photo-sheen" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <div class="layer-top" aria-hidden="true">
+        ${steamMarkup}
+        <div class="dish-float-tag">
+          <span class="tag-dot ${dietClass}"></span>
+          <span class="tag-diet">${dietText}</span>
+          <span class="tag-sep">•</span>
+          <span class="tag-note">${dish.badgeLabel}</span>
+        </div>
+      </div>
+    </div>
+  `;
+}
 
 export class InteractiveVector3DStage {
   constructor(container, callbacks = {}) {
@@ -35,12 +84,6 @@ export class InteractiveVector3DStage {
   _mountDom() {
     this.container.innerHTML = '';
 
-    const defsHost = document.createElement('div');
-    defsHost.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden;pointer-events:none;';
-    defsHost.setAttribute('aria-hidden', 'true');
-    defsHost.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0">${SHARED_SVG_DEFS}</svg>`;
-    this.container.appendChild(defsHost);
-
     const aura = document.createElement('div');
     aura.className = 'hero-stage-aura';
     this.container.appendChild(aura);
@@ -56,7 +99,7 @@ export class InteractiveVector3DStage {
       card.innerHTML = `
         <div class="dish-float-wrap">
           <div class="dish-tilt-wrap">
-            ${getDishIllustrationSvg(dish.id)}
+            ${renderPhotoDishMarkup(dish)}
           </div>
         </div>
       `;

@@ -346,7 +346,7 @@ body {
 
 .vector-dish-card {
   position: absolute;
-  width: min(560px, 92vw, 66dvh);
+  width: min(440px, 78vw, 50dvh);
   will-change: transform, opacity;
   cursor: pointer;
 }
@@ -355,7 +355,7 @@ body {
   cursor: grab;
 }
 
-/* Soft subtle opacity on side cards (zero laggy per-frame blur on mobile!) */
+/* Soft subtle blur on side cards on desktop only (zero laggy per-frame blur on mobile!) */
 @media (hover: hover) and (pointer: fine) {
   .vector-dish-card.is-side {
     filter: blur(3.5px);
@@ -365,53 +365,213 @@ body {
 .dish-float-wrap,
 .dish-tilt-wrap {
   width: 100%;
+  transform-style: preserve-3d;
 }
 
-.dish-svg {
+/* ==========================================================================
+   PHOTOREALISTIC 3D PLATED DISH MEDALLION (3 Separated GPU Layers)
+   ========================================================================== */
+.photo-dish-stage {
+  position: relative;
   width: 100%;
-  height: auto;
-  display: block;
+  aspect-ratio: 1 / 1;
+  display: grid;
+  place-items: center;
   overflow: visible;
+}
+
+.photo-dish-stage .layer-plate,
+.photo-dish-stage .layer-food,
+.photo-dish-stage .layer-top {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  transition: transform 0.56s cubic-bezier(0.22, 1.24, 0.36, 1);
+  transform-origin: center center;
+  will-change: transform;
+}
+
+.photo-dish-stage .layer-plate {
+  z-index: 1;
+}
+
+.photo-dish-stage .layer-food {
+  z-index: 2;
+}
+
+.photo-dish-stage .layer-top {
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* Grounded studio table shadow beneath the porcelain plate */
+.plate-floor-shadow {
+  position: absolute;
+  bottom: -4%;
+  left: 50%;
+  width: 86%;
+  height: 20%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(22, 16, 10, 0.34) 0%,
+    rgba(22, 16, 10, 0.15) 48%,
+    rgba(22, 16, 10, 0) 74%
+  );
+}
+
+/* 3D Glossy Porcelain Charger Plate Rim */
+.plate-charger {
+  position: relative;
+  width: 96%;
+  height: 96%;
+  border-radius: 50%;
+  background: linear-gradient(142deg, #ffffff 0%, #f7f1e8 48%, #dfd3c3 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 24px 44px -14px rgba(22, 16, 10, 0.32),
+    0 8px 18px rgba(22, 16, 10, 0.14),
+    inset 0 4px 8px rgba(255, 255, 255, 0.98),
+    inset 0 -6px 14px rgba(84, 65, 44, 0.18);
+  display: grid;
+  place-items: center;
+}
+
+/* Subtle gold-warm fine-dining plate accent line */
+.plate-inner-rim {
+  width: 91%;
+  height: 91%;
+  border-radius: 50%;
+  border: 1.5px solid rgba(196, 154, 92, 0.32);
+  box-shadow: inset 0 2px 6px rgba(22, 16, 10, 0.08);
+}
+
+/* Circular Recessed Photorealistic Dish Photo */
+.dish-photo-frame {
+  position: relative;
+  width: 82%;
+  height: 82%;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #231d17;
+  box-shadow:
+    0 12px 26px -6px rgba(22, 16, 10, 0.34),
+    0 0 0 3px rgba(255, 255, 255, 0.82);
+}
+
+.dish-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  transform: scale(1.03);
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Studio rim depth & subtle top-left specular gloss */
+.dish-photo-sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 28% 20%, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0) 44%),
+    radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0) 68%, rgba(20, 12, 6, 0.24) 100%);
+  box-shadow: inset 0 2px 5px rgba(255, 255, 255, 0.35), inset 0 -4px 12px rgba(0, 0, 0, 0.22);
+  pointer-events: none;
+}
+
+/* Rising translucent steam above hot dishes */
+.photo-steam-svg {
+  position: absolute;
+  top: -10%;
+  left: 50%;
+  width: 48%;
+  height: auto;
+  transform: translateX(-50%);
+  overflow: visible;
+}
+
+/* Crisp Floating Culinary Pill Badge (Layer 3) */
+.dish-float-tag {
+  position: absolute;
+  top: 7%;
+  right: 2%;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(22, 20, 18, 0.1);
+  box-shadow: 0 8px 20px rgba(22, 16, 10, 0.16);
+  font-family: 'Inter', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--pure-dark);
+  white-space: nowrap;
+}
+
+.tag-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.tag-dot.is-veg {
+  background: var(--soft-green);
+  box-shadow: 0 0 0 2px rgba(34, 165, 78, 0.24);
+}
+
+.tag-dot.is-nonveg {
+  background: var(--primary-red);
+  box-shadow: 0 0 0 2px rgba(217, 45, 32, 0.24);
+}
+
+.tag-sep {
+  opacity: 0.35;
+}
+
+.tag-note {
+  color: var(--strong-grey);
 }
 
 /* ==========================================================================
    FLYING SEPARATED LAYERS ANIMATION (GPU-only transform -> 60fps on mobile)
    ========================================================================== */
-.dish-svg .layer-plate,
-.dish-svg .layer-food,
-.dish-svg .layer-top {
-  transition: transform 0.56s cubic-bezier(0.22, 1.24, 0.36, 1);
-  transform-box: fill-box;
-  transform-origin: center center;
-}
-
 .vector-dish-card.is-hero.is-exploded .layer-plate {
   animation: none;
-  transform: translateY(24px) scale(0.97);
+  transform: translateY(26px) scale(0.95);
 }
 
 .vector-dish-card.is-hero.is-exploded .layer-food {
   animation: none;
-  transform: translateY(-20px) scale(1.03);
+  transform: translateY(-20px) scale(1.04);
 }
 
 .vector-dish-card.is-hero.is-exploded .layer-top {
   animation: none;
-  transform: translateY(-54px) scale(1.07);
+  transform: translateY(-44px) scale(1.06);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .vector-dish-card.is-hero:hover .layer-plate {
     animation: none;
-    transform: translateY(24px) scale(0.97);
+    transform: translateY(22px) scale(0.96);
   }
   .vector-dish-card.is-hero:hover .layer-food {
     animation: none;
-    transform: translateY(-20px) scale(1.03);
+    transform: translateY(-16px) scale(1.03);
   }
   .vector-dish-card.is-hero:hover .layer-top {
     animation: none;
-    transform: translateY(-54px) scale(1.07);
+    transform: translateY(-38px) scale(1.05);
   }
 }
 
@@ -796,7 +956,24 @@ body {
   background: var(--cream-light);
   border: 1px solid rgba(22, 20, 18, 0.08);
   border-radius: 14px;
-  padding: 11px 13px;
+  padding: 10px 12px;
+}
+
+.cart-item-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.cart-thumb {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 2px solid #ffffff;
+  box-shadow: 0 3px 8px rgba(22, 16, 10, 0.16);
 }
 
 .qty-controls {
@@ -1100,12 +1277,23 @@ body {
     padding: 10px 16px;
     font-size: 12.5px;
   }
+
+  .vector-dish-card {
+    width: min(350px, 78vw, 44dvh);
+  }
+
+  .dish-float-tag {
+    top: 4%;
+    right: -2%;
+    padding: 4px 9px;
+    font-size: 9.5px;
+  }
 }
 
 /* Extra-short landscape / compact phone viewports */
 @media (max-height: 620px) {
   .vector-dish-card {
-    width: min(420px, 84vw, 54dvh);
+    width: min(320px, 72vw, 46dvh);
   }
   .dish-tagline {
     display: none;
