@@ -49,7 +49,7 @@
             <span id="dish-price-inline" class="hero-price">₹120</span>
           </div>
           <div class="hero-meta">
-            <span id="veg-dot" class="veg-dot"></span>
+            <span id="veg-dot" class="fssai-badge is-veg"><span class="fssai-symbol"></span></span>
             <span id="dish-hindi" class="hindi-label">मूंग दाल चीला</span>
             <span class="meta-sep">|</span>
             <span id="plate-counter">01 / 07</span>
@@ -58,9 +58,16 @@
         </div>
 
         <div class="bottom-controls">
-          <button id="layers-btn" class="layers-pill" title="Explode Floating Layers">✦ Layers</button>
+          <button id="layers-btn" class="layers-pill" title="Pop 3D Layers & Dish Info">✦ 3D Layers</button>
           <div id="dot-dial" class="dot-dial" aria-label="7 Signature Dishes"></div>
-          <button id="add-order-btn" class="order-cta">+ Add • ₹120</button>
+          <div id="cta-slot" class="cta-slot">
+            <button id="add-order-btn" class="order-cta">ADD + • ₹120</button>
+            <div id="qty-stepper" class="swiggy-stepper" hidden>
+              <button id="stepper-dec" type="button" class="stepper-btn" aria-label="Decrease quantity">−</button>
+              <span id="stepper-qty" class="stepper-qty">1</span>
+              <button id="stepper-inc" type="button" class="stepper-btn" aria-label="Increase quantity">+</button>
+            </div>
+          </div>
         </div>
       </footer>
     </div>

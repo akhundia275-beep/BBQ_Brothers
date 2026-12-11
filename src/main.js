@@ -21,6 +21,10 @@ const dishTaglineEl = document.getElementById('dish-tagline');
 const dotDialEl = document.getElementById('dot-dial');
 const layersBtn = document.getElementById('layers-btn');
 const addOrderBtn = document.getElementById('add-order-btn');
+const qtyStepperEl = document.getElementById('qty-stepper');
+const stepperDecBtn = document.getElementById('stepper-dec');
+const stepperIncBtn = document.getElementById('stepper-inc');
+const stepperQtyEl = document.getElementById('stepper-qty');
 
 const prevBtn = document.getElementById('prev-btn');
 const nextBtn = document.getElementById('next-btn');
@@ -128,11 +132,11 @@ function renderDish(index, dish) {
   if (bgWatermarkEl) bgWatermarkEl.textContent = dish.name;
   if (categoryBadgeEl) categoryBadgeEl.textContent = dish.category;
   dishHindiEl.textContent = dish.hindi;
-  vegDotEl.className = `veg-dot${dish.veg ? '' : ' nonveg'}`;
+  vegDotEl.className = `fssai-badge ${dish.veg ? 'is-veg' : 'is-nonveg'}`;
   plateCounterEl.textContent = `${String(index + 1).padStart(2, '0')} / ${String(DISHES.length).padStart(2, '0')}`;
   priceInlineEl.textContent = `${RESTAURANT_CONFIG.currency}${dish.price}`;
   dishTaglineEl.textContent = dish.tagline;
-  addOrderBtn.textContent = `+ Add • ${RESTAURANT_CONFIG.currency}${dish.price}`;
+  syncActionCta();
 
   // Smooth GSAP real-time color interpolation across backdrop, center glow aura, rotating ring & accent!
   if (isFirstRender) {
@@ -197,7 +201,7 @@ let layersExploded = false;
 layersBtn.addEventListener('click', () => {
   layersExploded = !layersExploded;
   layersBtn.classList.toggle('active', layersExploded);
-  layersBtn.textContent = layersExploded ? '✦ Plated' : '✦ Layers';
+  layersBtn.textContent = layersExploded ? '✦ Close 3D' : '✦ 3D Layers';
   scene3D.setExploded(layersExploded);
 });
 
@@ -224,6 +228,20 @@ function getBillSummary() {
   return { count, subtotal, gst, grandTotal, items };
 }
 
+function syncActionCta() {
+  const dish = DISHES[currentDishIndex];
+  const qty = cart.get(dish.id) || 0;
+  if (qty > 0) {
+    addOrderBtn.hidden = true;
+    qtyStepperEl.hidden = false;
+    stepperQtyEl.textContent = String(qty);
+  } else {
+    addOrderBtn.hidden = false;
+    qtyStepperEl.hidden = true;
+    addOrderBtn.textContent = `ADD + • ${RESTAURANT_CONFIG.currency}${dish.price}`;
+  }
+}
+
 function renderCart() {
   const { count, subtotal, gst, grandTotal, items } = getBillSummary();
   drawerListEl.innerHTML = '';
@@ -237,10 +255,13 @@ function renderCart() {
       row.className = 'cart-row';
       row.innerHTML = `
         <div class="cart-item-main">
-          <img class="cart-thumb" src="${dish.photoUrl}" alt="${dish.name}" width="44" height="44" />
+          <img class="cart-thumb" src="${dish.photoUrl}" alt="${dish.name}" width="52" height="40" />
           <div>
-            <div style="font-weight:700;font-size:14px;">${dish.name}</div>
-            <div style="font-size:12px;color:#b85814;">${RESTAURANT_CONFIG.currency}${dish.price} × ${qty} = ${RESTAURANT_CONFIG.currency}${dish.price * qty}</div>
+            <div class="cart-item-title">
+              <span class="fssai-badge small ${dish.veg ? 'is-veg' : 'is-nonveg'}"><span class="fssai-symbol"></span></span>
+              <span>${dish.name}</span>
+            </div>
+            <div style="font-size:12px;color:#b85814;margin-top:2px;">${RESTAURANT_CONFIG.currency}${dish.price} × ${qty} = <strong>${RESTAURANT_CONFIG.currency}${dish.price * qty}</strong></div>
           </div>
         </div>
         <div class="qty-controls">
@@ -257,6 +278,7 @@ function renderCart() {
   drawerSubtotalEl.textContent = `${RESTAURANT_CONFIG.currency}${subtotal}`;
   drawerGstEl.textContent = `${RESTAURANT_CONFIG.currency}${gst}`;
   drawerTotalEl.textContent = `${RESTAURANT_CONFIG.currency}${grandTotal}`;
+  syncActionCta();
 
   drawerListEl.querySelectorAll('.qty-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -276,10 +298,24 @@ addOrderBtn.addEventListener('click', () => {
   cart.set(dish.id, (cart.get(dish.id) || 0) + 1);
   orderSuccessBox.hidden = true;
   renderCart();
-  addOrderBtn.textContent = 'Added ✓';
-  setTimeout(() => {
-    addOrderBtn.textContent = `+ Add • ${RESTAURANT_CONFIG.currency}${DISHES[currentDishIndex].price}`;
-  }, 750);
+  gsap.fromTo(qtyStepperEl, { scale: 0.88 }, { scale: 1, duration: 0.28, ease: 'back.out(2.2)' });
+});
+
+stepperIncBtn.addEventListener('click', () => {
+  const dish = DISHES[currentDishIndex];
+  cart.set(dish.id, (cart.get(dish.id) || 0) + 1);
+  orderSuccessBox.hidden = true;
+  renderCart();
+  gsap.fromTo(stepperQtyEl, { scale: 1.35 }, { scale: 1, duration: 0.22, ease: 'power2.out' });
+});
+
+stepperDecBtn.addEventListener('click', () => {
+  const dish = DISHES[currentDishIndex];
+  const cur = cart.get(dish.id) || 0;
+  if (cur <= 1) cart.delete(dish.id);
+  else cart.set(dish.id, cur - 1);
+  orderSuccessBox.hidden = true;
+  renderCart();
 });
 
 function toggleDrawer(open) {

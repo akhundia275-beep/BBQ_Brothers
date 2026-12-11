@@ -4,48 +4,63 @@ const STEP_DEG = 360 / DISHES.length;
 
 function renderPhotoDishMarkup(dish) {
   const steamMarkup = dish.hasSteam
-    ? `<svg class="photo-steam-svg" viewBox="0 0 220 120" aria-hidden="true">
-         <path class="steam-wisp s1" d="M72 104 Q60 72 76 44 Q88 22 72 6" fill="none" stroke="rgba(255,255,255,0.82)" stroke-width="5" stroke-linecap="round"/>
-         <path class="steam-wisp s2" d="M110 108 Q126 74 108 42 Q96 20 112 4" fill="none" stroke="rgba(255,255,255,0.88)" stroke-width="5.5" stroke-linecap="round"/>
-         <path class="steam-wisp s3" d="M148 104 Q136 72 152 44 Q164 22 148 8" fill="none" stroke="rgba(255,255,255,0.78)" stroke-width="4.5" stroke-linecap="round"/>
+    ? `<svg class="photo-steam-svg" viewBox="0 0 220 96" aria-hidden="true">
+         <path class="steam-wisp s1" d="M72 86 Q60 58 76 34 Q88 18 72 4" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="4.5" stroke-linecap="round"/>
+         <path class="steam-wisp s2" d="M110 90 Q126 60 108 32 Q96 16 112 2" fill="none" stroke="rgba(255,255,255,0.78)" stroke-width="5" stroke-linecap="round"/>
+         <path class="steam-wisp s3" d="M148 86 Q136 58 152 34 Q164 18 148 6" fill="none" stroke="rgba(255,255,255,0.68)" stroke-width="4" stroke-linecap="round"/>
        </svg>`
     : '';
 
-  const dietClass = dish.veg ? 'is-veg' : 'is-nonveg';
-  const dietText = dish.veg ? 'VEG' : 'NON-VEG';
+  const fssaiClass = dish.veg ? 'is-veg' : 'is-nonveg';
 
   return `
-    <div class="photo-dish-stage">
+    <div class="gourmet-card-stage">
       <div class="layer-plate" aria-hidden="true">
-        <div class="plate-floor-shadow"></div>
-        <div class="plate-charger">
-          <div class="plate-inner-rim"></div>
+        <div class="gourmet-card-shadow"></div>
+        <div class="gourmet-back-sheet">
+          <span>🔥 ${dish.badgeLabel}</span>
+          <span class="sheet-dot">•</span>
+          <span>⏱ ${dish.prepTime}</span>
+          <span class="sheet-dot">•</span>
+          <span>${dish.calories}</span>
         </div>
       </div>
 
       <div class="layer-food">
-        <div class="dish-photo-frame">
+        <div class="gourmet-photo-card">
           <img
             class="dish-photo"
             src="${dish.photoUrl}"
             alt="${dish.name}"
-            width="760"
-            height="760"
+            width="960"
+            height="720"
             loading="eager"
             decoding="async"
             draggable="false"
           />
-          <div class="dish-photo-sheen" aria-hidden="true"></div>
+          <div class="gourmet-photo-scrim" aria-hidden="true"></div>
+          <div class="gourmet-photo-border" aria-hidden="true"></div>
         </div>
       </div>
 
       <div class="layer-top" aria-hidden="true">
         ${steamMarkup}
-        <div class="dish-float-tag">
-          <span class="tag-dot ${dietClass}"></span>
-          <span class="tag-diet">${dietText}</span>
-          <span class="tag-sep">•</span>
-          <span class="tag-note">${dish.badgeLabel}</span>
+        <div class="gourmet-hud-top">
+          <div class="gourmet-ribbon-group">
+            <span class="fssai-badge ${fssaiClass}" title="${dish.veg ? 'Pure Veg' : 'Non-Veg'}">
+              <span class="fssai-symbol"></span>
+            </span>
+            <span class="gourmet-ribbon">★ ${dish.ribbon}</span>
+          </div>
+          <div class="zomato-rating-pill">
+            <span class="rating-score">${dish.rating} ★</span>
+            <span class="rating-count">(${dish.reviews})</span>
+          </div>
+        </div>
+
+        <div class="gourmet-hud-bottom">
+          <span class="gourmet-meta-chip">⏱ ${dish.prepTime} • ${dish.serves}</span>
+          <span class="gourmet-fresh-chip">${dish.badgeLabel}</span>
         </div>
       </div>
     </div>
@@ -287,16 +302,17 @@ export class InteractiveVector3DStage {
       const norm = relDeg / STEP_DEG;
       const absNorm = Math.abs(norm);
 
-      // Pure GPU compositor transforms ONLY (no dynamic CSS blur per frame -> locked 60fps on every phone!)
-      const x = Math.sin(norm * 0.58) * spreadX * 1.75;
-      const y = absNorm * (isMobile ? 16 : 32);
-      const scale = Math.max(0.5, 1.08 - absNorm * 0.44);
+      // Pure GPU 3D Coverflow transforms ONLY (locked 60fps on every phone!)
+      const x = Math.sin(norm * 0.6) * spreadX * 1.72;
+      const y = absNorm * (isMobile ? 14 : 26);
+      const scale = Math.max(0.54, 1.04 - absNorm * 0.36);
+      const rotY = Math.max(-30, Math.min(30, -norm * (isMobile ? 18 : 24)));
       const opacity = Math.max(0, 1 - Math.max(0, absNorm - 0.55) * 0.85);
 
       card.el.style.opacity = opacity.toFixed(3);
       card.el.style.zIndex = String(Math.round(100 - absDeg));
       card.el.style.pointerEvents = absNorm < 1.3 ? 'auto' : 'none';
-      card.el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
+      card.el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${scale.toFixed(3)}) rotateY(${rotY.toFixed(1)}deg)`;
 
       const isHero = absNorm < 0.35;
       card.el.classList.toggle('is-hero', isHero);
