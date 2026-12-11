@@ -1,12 +1,17 @@
 import './styles.css';
+import gsap from 'gsap';
 import { DISHES } from './data/dishes.js';
 import { RESTAURANT_CONFIG } from './config.js';
 import { InteractiveVector3DStage } from './stage/carousel3D.js';
+import { initFloatingElements } from './stage/floatingElements.js';
 
+const stageRegionEl = document.getElementById('stage-region');
 const container = document.getElementById('canvas-container');
 const backdropEl = document.getElementById('studio-backdrop');
 const bgWatermarkEl = document.getElementById('bg-watermark');
 const brandTextEl = document.getElementById('brand-text');
+const categoryBadgeEl = document.getElementById('dish-category-badge');
+const dishInfoBlockEl = document.querySelector('.dish-info-block');
 const dishNameEl = document.getElementById('dish-name');
 const dishHindiEl = document.getElementById('dish-hindi');
 const vegDotEl = document.getElementById('veg-dot');
@@ -90,10 +95,17 @@ DISHES.forEach((dish, idx) => {
   dotDialEl.appendChild(dot);
 });
 
+let floatingFx = null;
+if (stageRegionEl) {
+  floatingFx = initFloatingElements(stageRegionEl);
+}
+
+let isFirstRender = true;
 function renderDish(index, dish) {
   currentDishIndex = index;
   dishNameEl.textContent = dish.name;
   if (bgWatermarkEl) bgWatermarkEl.textContent = dish.name;
+  if (categoryBadgeEl) categoryBadgeEl.textContent = dish.category;
   dishHindiEl.textContent = dish.hindi;
   vegDotEl.className = `veg-dot${dish.veg ? '' : ' nonveg'}`;
   plateCounterEl.textContent = `${String(index + 1).padStart(2, '0')} / ${String(DISHES.length).padStart(2, '0')}`;
@@ -107,6 +119,26 @@ function renderDish(index, dish) {
   dotDialEl.querySelectorAll('.dial-dot').forEach((dot, i) => {
     dot.classList.toggle('active', i === index);
   });
+
+  // GSAP spring typography & floating spices choreography on every dish switch
+  if (!isFirstRender) {
+    if (dishInfoBlockEl) {
+      gsap.fromTo(
+        dishInfoBlockEl,
+        { y: 16, opacity: 0.25, scale: 0.96 },
+        { y: 0, opacity: 1, scale: 1, duration: 0.45, ease: 'back.out(1.8)', overwrite: 'auto' }
+      );
+    }
+    if (priceInlineEl) {
+      gsap.fromTo(
+        priceInlineEl,
+        { scale: 0.78, rotation: -6 },
+        { scale: 1, rotation: 0, duration: 0.5, ease: 'elastic.out(1, 0.55)', overwrite: 'auto' }
+      );
+    }
+    if (floatingFx) floatingFx.burstOnDishChange();
+  }
+  isFirstRender = false;
 }
 
 const scene3D = new InteractiveVector3DStage(container, {

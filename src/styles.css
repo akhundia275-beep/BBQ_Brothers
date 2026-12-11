@@ -180,7 +180,7 @@ body {
   padding: 0 5px;
 }
 
-/* Row 2: Fluid Center 3D Food Stage (Always fills exact remaining vertical space) */
+/* Row 2: Fluid Center 3D Food Stage with Floating Culinary Elements */
 .stage-region {
   flex: 1 1 auto;
   min-height: 0;
@@ -192,8 +192,125 @@ body {
   touch-action: pan-y;
 }
 
+.stage-badge-pill {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(22, 20, 18, 0.1);
+  box-shadow: 0 4px 14px rgba(22, 20, 18, 0.06);
+  font-family: 'Inter', sans-serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--strong-grey);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.badge-dot {
+  color: var(--vivid-orange);
+}
+
+/* Floating Herbs, Spices, Lemon, Chili & Warm BBQ Embers Layer */
+.floating-elements-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.decorative-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(500px, 84vw, 60dvh);
+  height: min(500px, 84vw, 60dvh);
+  margin-left: calc(min(500px, 84vw, 60dvh) * -0.5);
+  margin-top: calc(min(500px, 84vw, 60dvh) * -0.5);
+  border-radius: 50%;
+  border: 2px dashed rgba(217, 119, 26, 0.22);
+  animation: slowSpinRing 36s linear infinite;
+}
+
+@keyframes slowSpinRing {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.bbq-ember {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffe478 0%, #ff7b1c 65%, rgba(255, 107, 26, 0) 100%);
+  will-change: transform, opacity;
+}
+
+.float-el {
+  position: absolute;
+  will-change: transform;
+  opacity: 0.94;
+}
+
+.float-el svg {
+  display: block;
+}
+
+.pos-tl {
+  top: 10%;
+  left: 9%;
+}
+
+.pos-ml {
+  top: 46%;
+  left: 6%;
+}
+
+.pos-bl {
+  bottom: 10%;
+  left: 14%;
+}
+
+.pos-top-mid-l {
+  top: 12%;
+  left: 26%;
+}
+
+.pos-tr {
+  top: 10%;
+  right: 9%;
+}
+
+.pos-mr {
+  top: 44%;
+  right: 6%;
+}
+
+.pos-br {
+  bottom: 10%;
+  right: 14%;
+}
+
+.pos-top-mid-r {
+  top: 12%;
+  right: 26%;
+}
+
 #canvas-container {
   position: relative;
+  z-index: 3;
   width: 100%;
   height: 100%;
   cursor: grab;
@@ -402,17 +519,17 @@ body {
   right: 16px;
 }
 
-/* Row 3: Unified Bottom Dish Info & Controls */
+/* Row 3: Bold Lifted Editorial Dish Info & Controls (Eliminates Empty Space!) */
 .bottom-bar {
   flex: 0 0 auto;
-  width: min(720px, 100%);
-  margin: 0 auto;
-  padding: 6px 18px 18px;
+  width: min(820px, 100%);
+  margin: -18px auto 0;
+  padding: 0 20px 26px;
   z-index: 10;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
 }
 
 .dish-info-block {
@@ -420,7 +537,8 @@ body {
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 5px;
+  gap: 7px;
+  will-change: transform, opacity;
 }
 
 .dish-headline-row {
@@ -428,39 +546,39 @@ body {
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 14px;
 }
 
 .hero-title {
   font-family: 'Oswald', sans-serif;
-  font-size: clamp(28px, 6.2vw, 52px);
-  font-weight: 600;
+  font-size: clamp(38px, 6.8vw, 76px);
+  font-weight: 700;
   text-transform: uppercase;
-  line-height: 1;
+  line-height: 0.95;
   letter-spacing: -0.015em;
   color: var(--pure-dark);
 }
 
 .hero-price {
   font-family: 'Oswald', sans-serif;
-  font-size: clamp(26px, 5.8vw, 50px);
+  font-size: clamp(36px, 6.4vw, 70px);
   font-weight: 700;
-  line-height: 1;
+  line-height: 0.95;
   color: var(--primary-red);
-  background: rgba(255, 255, 255, 0.92);
-  border: 1.5px solid rgba(217, 45, 32, 0.22);
-  padding: 3px 13px 4px;
-  border-radius: 12px;
-  box-shadow: 0 4px 14px rgba(217, 45, 32, 0.12);
+  background: rgba(255, 255, 255, 0.94);
+  border: 2px solid rgba(217, 45, 32, 0.24);
+  padding: 4px 18px 6px;
+  border-radius: 16px;
+  box-shadow: 0 8px 22px rgba(217, 45, 32, 0.14);
 }
 
 .hero-meta {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 10px;
   font-family: 'Inter', sans-serif;
-  font-size: 13.5px;
+  font-size: clamp(14px, 1.7vw, 17px);
   font-weight: 600;
   color: var(--strong-grey);
 }
@@ -476,8 +594,8 @@ body {
 }
 
 .veg-dot {
-  width: 9px;
-  height: 9px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
   background: var(--soft-green);
   box-shadow: 0 0 0 2.5px rgba(34, 165, 78, 0.22);
@@ -491,11 +609,11 @@ body {
 
 .dish-tagline {
   font-family: 'Inter', sans-serif;
-  font-size: 13px;
+  font-size: clamp(13.5px, 1.5vw, 16px);
   font-weight: 500;
   color: var(--strong-grey);
   text-align: center;
-  max-width: 46ch;
+  max-width: 52ch;
 }
 
 .bottom-controls {
@@ -892,17 +1010,57 @@ body {
   }
 
   .bottom-bar {
-    padding: 4px 12px 14px;
-    gap: 9px;
+    margin-top: -12px;
+    padding: 0 12px 18px;
+    gap: 10px;
+  }
+
+  .float-el svg {
+    transform: scale(0.68);
+  }
+
+  .pos-top-mid-l,
+  .pos-top-mid-r {
+    display: none;
+  }
+
+  .pos-tl {
+    top: 12%;
+    left: 2%;
+  }
+
+  .pos-tr {
+    top: 12%;
+    right: 2%;
+  }
+
+  .pos-ml {
+    top: 56%;
+    left: -1%;
+  }
+
+  .pos-mr {
+    top: 56%;
+    right: -1%;
+  }
+
+  .pos-bl {
+    bottom: 2%;
+    left: 4%;
+  }
+
+  .pos-br {
+    bottom: 2%;
+    right: 4%;
   }
 
   .dish-headline-row {
-    gap: 8px;
+    gap: 10px;
   }
 
   .hero-price {
-    padding: 2px 10px 3px;
-    border-radius: 10px;
+    padding: 2px 12px 4px;
+    border-radius: 12px;
   }
 
   .dish-tagline {
