@@ -267,8 +267,12 @@ body {
   opacity: 0.94;
 }
 
-.float-el svg {
+.float-png {
   display: block;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+  filter: drop-shadow(0 12px 18px rgba(22, 14, 8, 0.2));
 }
 
 .pos-tl {
@@ -347,7 +351,7 @@ body {
 
 .vector-dish-card {
   position: absolute;
-  width: min(500px, 84vw, 58dvh);
+  width: min(550px, 88vw, 62dvh);
   will-change: transform, opacity;
   cursor: pointer;
 }
@@ -356,10 +360,10 @@ body {
   cursor: grab;
 }
 
-/* Soft subtle blur on side cards on desktop only (zero laggy per-frame blur on mobile!) */
+/* Soft depth-of-field blur on side dishes on desktop only (zero laggy blur on mobile!) */
 @media (hover: hover) and (pointer: fine) {
   .vector-dish-card.is-side {
-    filter: blur(2.5px);
+    filter: blur(3px);
   }
 }
 
@@ -370,9 +374,9 @@ body {
 }
 
 /* ==========================================================================
-   SWIGGY & ZOMATO GOURMET 3D DISH CARD (Full-Bleed 4:3 Photography + HUD)
+   ULTRA-HIGH-BUDGET 4-LAYER FLOATING TRANSPARENT PNG STAGE
    ========================================================================== */
-.gourmet-card-stage {
+.floating-png-stage {
   position: relative;
   width: 100%;
   aspect-ratio: 4 / 3;
@@ -381,138 +385,146 @@ body {
   overflow: visible;
 }
 
-.gourmet-card-stage .layer-plate,
-.gourmet-card-stage .layer-food,
-.gourmet-card-stage .layer-top {
+.floating-png-stage .layer-plate,
+.floating-png-stage .layer-food,
+.floating-png-stage .layer-garnish,
+.floating-png-stage .layer-top {
   position: absolute;
   inset: 0;
-  transition: transform 0.52s cubic-bezier(0.22, 1.22, 0.36, 1), opacity 0.36s ease;
+  transition: transform 0.58s cubic-bezier(0.22, 1.24, 0.36, 1), opacity 0.36s ease;
   transform-origin: center center;
   will-change: transform;
 }
 
-.gourmet-card-stage .layer-plate {
+.floating-png-stage .layer-plate {
   z-index: 1;
 }
 
-.gourmet-card-stage .layer-food {
+.floating-png-stage .layer-food {
   z-index: 2;
+  display: grid;
+  place-items: center;
 }
 
-.gourmet-card-stage .layer-top {
+.floating-png-stage .layer-garnish {
   z-index: 3;
+  pointer-events: none;
+}
+
+.floating-png-stage .layer-top {
+  z-index: 4;
   pointer-events: none;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 14px;
+  padding: 2px 6px;
 }
 
-/* Soft multi-tier grounded elevation shadow */
-.gourmet-card-shadow {
+/* Layer 1: Realistic Grounded Studio Contact Shadow beneath floating transparent platter */
+.studio-contact-shadow {
   position: absolute;
-  inset: 8% 5% -7% 5%;
-  border-radius: 30px;
+  left: 10%;
+  right: 10%;
+  bottom: 4%;
+  height: 24%;
+  border-radius: 50%;
   background: radial-gradient(
     ellipse at center,
-    rgba(22, 14, 8, 0.42) 0%,
-    rgba(22, 14, 8, 0.16) 54%,
-    rgba(22, 14, 8, 0) 78%
+    rgba(18, 11, 5, 0.44) 0%,
+    rgba(18, 11, 5, 0.22) 42%,
+    rgba(18, 11, 5, 0.05) 68%,
+    rgba(18, 11, 5, 0) 84%
   );
+  transition: transform 0.55s cubic-bezier(0.22, 1.2, 0.36, 1), opacity 0.45s ease;
 }
 
-/* Peek-out Chef Specs Card (slides smoothly below on 3D Layers / hover) */
+/* Subtle metallic studio halo ring on the floor plane */
+.studio-pedestal-ring {
+  position: absolute;
+  left: 16%;
+  right: 16%;
+  bottom: 7%;
+  height: 18%;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.38);
+  opacity: 0.42;
+}
+
+/* Peek-out Chef Specs Pill (slides cleanly beneath the platter on 3D Layers / hover) */
 .gourmet-back-sheet {
   position: absolute;
-  left: 6%;
-  right: 6%;
-  bottom: 2px;
-  height: 40px;
-  border-radius: 0 0 20px 20px;
+  left: 50%;
+  bottom: 4px;
+  transform: translateX(-50%) translateY(-10px);
+  padding: 6px 15px;
+  border-radius: 999px;
   background: rgba(255, 255, 255, 0.96);
-  border: 1px solid rgba(22, 20, 18, 0.1);
-  box-shadow: 0 12px 26px rgba(22, 14, 8, 0.16);
-  display: flex;
+  border: 1px solid rgba(22, 20, 18, 0.12);
+  box-shadow: 0 12px 26px rgba(22, 14, 8, 0.18);
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
+  white-space: nowrap;
   font-family: 'Inter', sans-serif;
   font-size: 12px;
   font-weight: 700;
   color: var(--strong-grey);
   opacity: 0;
-  transform: translateY(-6px);
-  transition: transform 0.46s cubic-bezier(0.22, 1.2, 0.36, 1), opacity 0.32s ease;
+  transition: transform 0.48s cubic-bezier(0.22, 1.24, 0.36, 1), opacity 0.32s ease;
 }
 
 .sheet-dot {
   opacity: 0.35;
 }
 
-/* Full-Bleed Rounded Swiggy/Zomato Food Photography Card */
-.gourmet-photo-card {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  border-radius: 26px;
-  overflow: hidden;
-  background: #1b1612;
-  box-shadow:
-    0 24px 48px -16px rgba(18, 12, 6, 0.46),
-    0 8px 18px -4px rgba(18, 12, 6, 0.22);
-}
-
-.dish-photo {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
+/* Layer 2: Pure Floating Transparent PNG Dish Platter (NO BOX, NO BORDER!) */
+.dish-cutout-png {
+  width: 96%;
+  height: 92%;
+  object-fit: contain;
   display: block;
-  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
   user-select: none;
   -webkit-user-drag: none;
-}
-
-.vector-dish-card.is-hero.is-exploded .dish-photo {
-  transform: scale(1.045);
+  transform: translateY(-2%);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .vector-dish-card.is-hero:hover .dish-photo {
-    transform: scale(1.04);
+  .vector-dish-card.is-hero .dish-cutout-png {
+    filter: drop-shadow(0 26px 26px rgba(18, 10, 4, 0.28));
   }
 }
 
-/* Cinematic Zomato/Swiggy gradient scrim for ultra-crisp badge contrast */
-.gourmet-photo-scrim {
+/* Layer 3: Floating Dish-Specific Real Photorealistic PNG Garnishes */
+.dish-garnish {
   position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    180deg,
-    rgba(12, 10, 8, 0.34) 0%,
-    rgba(12, 10, 8, 0) 28%,
-    rgba(12, 10, 8, 0) 60%,
-    rgba(12, 10, 8, 0.72) 100%
-  );
-  pointer-events: none;
+  width: 20%;
+  height: auto;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+  filter: drop-shadow(0 14px 16px rgba(18, 10, 4, 0.26));
+  transition: transform 0.62s cubic-bezier(0.22, 1.32, 0.36, 1);
 }
 
-/* Subtle glossy edge rim (zero thick white border!) */
-.gourmet-photo-border {
-  position: absolute;
-  inset: 0;
-  border-radius: 26px;
-  border: 1.5px solid rgba(255, 255, 255, 0.36);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
-  pointer-events: none;
+.dish-garnish.g-left {
+  bottom: 12%;
+  left: -3%;
+  transform: rotate(-16deg);
+}
+
+.dish-garnish.g-right {
+  top: 15%;
+  right: -4%;
+  transform: rotate(18deg);
 }
 
 /* Rising translucent steam above hot dishes */
 .photo-steam-svg {
   position: absolute;
-  top: -34px;
+  top: -22px;
   left: 50%;
-  width: 38%;
+  width: 36%;
   height: auto;
   transform: translateX(-50%);
   overflow: visible;
@@ -541,7 +553,7 @@ body {
   display: inline-grid;
   place-items: center;
   flex-shrink: 0;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
 }
 
 .fssai-badge.is-veg {
@@ -586,12 +598,12 @@ body {
   border-bottom-width: 6.5px;
 }
 
-/* Swiggy-Orange / Zomato-Amber Bestseller Pill */
+/* Swiggy-Orange / Zomato-Red Bestseller Pill */
 .gourmet-ribbon {
   display: inline-flex;
   align-items: center;
   padding: 4px 10px;
-  border-radius: 8px;
+  border-radius: 999px;
   background: linear-gradient(135deg, #ff5e14, #e23744);
   color: #ffffff;
   font-family: 'Inter', sans-serif;
@@ -599,7 +611,7 @@ body {
   font-weight: 700;
   letter-spacing: 0.03em;
   text-transform: uppercase;
-  box-shadow: 0 6px 14px rgba(226, 55, 68, 0.36);
+  box-shadow: 0 6px 16px rgba(226, 55, 68, 0.34);
 }
 
 /* Iconic Zomato Green Rating Pill */
@@ -607,97 +619,125 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 4px 9px;
-  border-radius: 9px;
+  padding: 4px 10px;
+  border-radius: 999px;
   background: #24963f;
   color: #ffffff;
   font-family: 'Inter', sans-serif;
   font-size: 12px;
   font-weight: 700;
-  box-shadow: 0 6px 14px rgba(15, 92, 34, 0.36);
+  box-shadow: 0 6px 16px rgba(15, 92, 34, 0.32);
 }
 
 .rating-count {
   font-size: 10.5px;
   font-weight: 600;
-  opacity: 0.9;
+  opacity: 0.92;
 }
 
-/* Bottom HUD Row inside photo: Prep Time & Serves + Fresh Tag */
+/* Bottom Floating Prep-Time Chip */
 .gourmet-hud-bottom {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  justify-content: flex-end;
 }
 
 .gourmet-meta-chip {
   display: inline-flex;
   align-items: center;
-  padding: 5px 10px;
+  padding: 5px 12px;
   border-radius: 999px;
-  background: rgba(18, 14, 10, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(22, 16, 12, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.22);
   color: #ffffff;
   font-family: 'Inter', sans-serif;
   font-size: 11.5px;
   font-weight: 600;
-  letter-spacing: 0.01em;
-}
-
-.gourmet-fresh-chip {
-  display: inline-flex;
-  align-items: center;
-  padding: 4px 9px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.92);
-  color: var(--pure-dark);
-  font-family: 'Inter', sans-serif;
-  font-size: 10.5px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  box-shadow: 0 8px 18px rgba(18, 12, 6, 0.22);
 }
 
 /* ==========================================================================
-   3D SEPARATED PARALLAX LAYERS ANIMATION (GPU-only transform -> 60fps)
+   4-LAYER 3D SEPARATED FLYING ANIMATION (GPU-only transform -> 60fps!)
    ========================================================================== */
 .vector-dish-card.is-hero.is-exploded .layer-plate {
   animation: none;
-  transform: translateY(34px) scale(0.96);
+  transform: translateY(18px) scale(0.92);
+}
+
+.vector-dish-card.is-hero.is-exploded .studio-contact-shadow {
+  transform: scale(0.84);
+  opacity: 0.55;
 }
 
 .vector-dish-card.is-hero.is-exploded .gourmet-back-sheet {
   opacity: 1;
-  transform: translateY(10px);
+  transform: translateX(-50%) translateY(4px);
 }
 
 .vector-dish-card.is-hero.is-exploded .layer-food {
   animation: none;
-  transform: translateY(-16px) scale(1.02);
+  transform: translateY(-18px) scale(1.03);
+}
+
+.vector-dish-card.is-hero.is-exploded .layer-garnish {
+  animation: none;
+  transform: translateY(-28px) scale(1.07);
+}
+
+.vector-dish-card.is-hero.is-exploded .dish-garnish.g-left {
+  transform: translate(-18px, -14px) rotate(-32deg) scale(1.12);
+}
+
+.vector-dish-card.is-hero.is-exploded .dish-garnish.g-right {
+  transform: translate(18px, -18px) rotate(34deg) scale(1.12);
 }
 
 .vector-dish-card.is-hero.is-exploded .layer-top {
   animation: none;
-  transform: translateY(-28px) scale(1.05);
+  transform: translateY(-12px) scale(1.02);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .vector-dish-card.is-hero:hover .layer-plate {
     animation: none;
-    transform: translateY(26px) scale(0.97);
+    transform: translateY(24px) scale(0.94);
   }
   .vector-dish-card.is-hero:hover .gourmet-back-sheet {
     opacity: 1;
-    transform: translateY(8px);
+    transform: translateX(-50%) translateY(4px);
   }
   .vector-dish-card.is-hero:hover .layer-food {
     animation: none;
-    transform: translateY(-10px) scale(1.015);
+    transform: translateY(-14px) scale(1.025);
+  }
+  .vector-dish-card.is-hero:hover .layer-garnish {
+    animation: none;
+    transform: translateY(-26px) scale(1.06);
+  }
+  .vector-dish-card.is-hero:hover .dish-garnish.g-left {
+    transform: translate(-12px, -10px) rotate(-26deg) scale(1.08);
+  }
+  .vector-dish-card.is-hero:hover .dish-garnish.g-right {
+    transform: translate(12px, -14px) rotate(28deg) scale(1.08);
   }
   .vector-dish-card.is-hero:hover .layer-top {
     animation: none;
-    transform: translateY(-20px) scale(1.03);
+    transform: translateY(-18px) scale(1.02);
+  }
+}
+
+.vector-dish-card.just-landed .layer-garnish {
+  animation: flyGarnishIn 0.82s cubic-bezier(0.22, 1.3, 0.36, 1) 0.08s both;
+}
+
+@keyframes flyGarnishIn {
+  0% {
+    opacity: 0;
+    transform: translateY(-56px) scale(1.18);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
   }
 }
 
@@ -1158,12 +1198,13 @@ body {
 }
 
 .cart-thumb {
-  width: 54px;
-  height: 42px;
+  width: 56px;
+  height: 44px;
   border-radius: 10px;
-  object-fit: cover;
+  object-fit: contain;
+  background: #f5ede0;
+  padding: 2px;
   flex-shrink: 0;
-  box-shadow: 0 3px 10px rgba(22, 16, 10, 0.16);
 }
 
 .qty-controls {
@@ -1387,7 +1428,7 @@ body {
     gap: 10px;
   }
 
-  .float-el svg {
+  .float-png {
     transform: scale(0.68);
   }
 
@@ -1474,16 +1515,25 @@ body {
   }
 
   .vector-dish-card {
-    width: min(360px, 84vw, 48dvh);
+    width: min(390px, 88vw, 52dvh);
   }
 
-  .gourmet-card-stage .layer-top {
-    padding: 10px;
+  .floating-png-stage .layer-top {
+    padding: 0 4px;
   }
 
-  .gourmet-photo-card,
-  .gourmet-photo-border {
-    border-radius: 22px;
+  .dish-garnish {
+    width: 19%;
+  }
+
+  .dish-garnish.g-left {
+    bottom: 8%;
+    left: -1%;
+  }
+
+  .dish-garnish.g-right {
+    top: 14%;
+    right: -1%;
   }
 
   .gourmet-ribbon {
@@ -1493,21 +1543,17 @@ body {
 
   .zomato-rating-pill {
     font-size: 11px;
-    padding: 3px 7px;
+    padding: 3px 8px;
   }
 
   .gourmet-meta-chip {
     font-size: 10px;
-    padding: 4px 8px;
-  }
-
-  .gourmet-fresh-chip {
-    display: none;
+    padding: 4px 9px;
   }
 
   .gourmet-back-sheet {
     font-size: 10.5px;
-    height: 34px;
+    padding: 5px 12px;
   }
 }
 

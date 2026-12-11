@@ -5,18 +5,21 @@ const STEP_DEG = 360 / DISHES.length;
 function renderPhotoDishMarkup(dish) {
   const steamMarkup = dish.hasSteam
     ? `<svg class="photo-steam-svg" viewBox="0 0 220 96" aria-hidden="true">
-         <path class="steam-wisp s1" d="M72 86 Q60 58 76 34 Q88 18 72 4" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="4.5" stroke-linecap="round"/>
-         <path class="steam-wisp s2" d="M110 90 Q126 60 108 32 Q96 16 112 2" fill="none" stroke="rgba(255,255,255,0.78)" stroke-width="5" stroke-linecap="round"/>
-         <path class="steam-wisp s3" d="M148 86 Q136 58 152 34 Q164 18 148 6" fill="none" stroke="rgba(255,255,255,0.68)" stroke-width="4" stroke-linecap="round"/>
+         <path class="steam-wisp s1" d="M72 86 Q60 58 76 34 Q88 18 72 4" fill="none" stroke="rgba(255,255,255,0.78)" stroke-width="4.5" stroke-linecap="round"/>
+         <path class="steam-wisp s2" d="M110 90 Q126 60 108 32 Q96 16 112 2" fill="none" stroke="rgba(255,255,255,0.86)" stroke-width="5" stroke-linecap="round"/>
+         <path class="steam-wisp s3" d="M148 86 Q136 58 152 34 Q164 18 148 6" fill="none" stroke="rgba(255,255,255,0.74)" stroke-width="4" stroke-linecap="round"/>
        </svg>`
     : '';
 
   const fssaiClass = dish.veg ? 'is-veg' : 'is-nonveg';
+  const [gLeft, gRight] = dish.garnishes || ['./assets/garnishes/mint.png', './assets/garnishes/lemon.png'];
 
   return `
-    <div class="gourmet-card-stage">
+    <div class="floating-png-stage">
+      <!-- Layer 1: Grounded Studio Contact Shadow + Pedestal Aura + Slide-Out Chef Specs -->
       <div class="layer-plate" aria-hidden="true">
-        <div class="gourmet-card-shadow"></div>
+        <div class="studio-contact-shadow"></div>
+        <div class="studio-pedestal-ring"></div>
         <div class="gourmet-back-sheet">
           <span>🔥 ${dish.badgeLabel}</span>
           <span class="sheet-dot">•</span>
@@ -26,23 +29,27 @@ function renderPhotoDishMarkup(dish) {
         </div>
       </div>
 
+      <!-- Layer 2: Pure Ultra-High-Budget Floating Transparent PNG Platter (Zero Box/Border!) -->
       <div class="layer-food">
-        <div class="gourmet-photo-card">
-          <img
-            class="dish-photo"
-            src="${dish.photoUrl}"
-            alt="${dish.name}"
-            width="960"
-            height="720"
-            loading="eager"
-            decoding="async"
-            draggable="false"
-          />
-          <div class="gourmet-photo-scrim" aria-hidden="true"></div>
-          <div class="gourmet-photo-border" aria-hidden="true"></div>
-        </div>
+        <img
+          class="dish-cutout-png"
+          src="${dish.photoUrl}"
+          alt="${dish.name}"
+          width="860"
+          height="640"
+          loading="eager"
+          decoding="async"
+          draggable="false"
+        />
       </div>
 
+      <!-- Layer 3: Independent Floating Real Transparent PNG Garnish Cutouts (Higher Z-Depth!) -->
+      <div class="layer-garnish" aria-hidden="true">
+        <img class="dish-garnish g-left" src="${gLeft}" alt="" width="110" height="110" loading="eager" decoding="async" draggable="false" />
+        <img class="dish-garnish g-right" src="${gRight}" alt="" width="106" height="106" loading="eager" decoding="async" draggable="false" />
+      </div>
+
+      <!-- Layer 4: Floating Swiggy/Zomato Glass HUD + Rising Steam -->
       <div class="layer-top" aria-hidden="true">
         ${steamMarkup}
         <div class="gourmet-hud-top">
@@ -60,7 +67,6 @@ function renderPhotoDishMarkup(dish) {
 
         <div class="gourmet-hud-bottom">
           <span class="gourmet-meta-chip">⏱ ${dish.prepTime} • ${dish.serves}</span>
-          <span class="gourmet-fresh-chip">${dish.badgeLabel}</span>
         </div>
       </div>
     </div>
