@@ -100,6 +100,27 @@ if (stageRegionEl) {
   floatingFx = initFloatingElements(stageRegionEl);
 }
 
+const bgThemeState = {
+  top: DISHES[0].bgTop,
+  mid: DISHES[0].bgMid,
+  glow: DISHES[0].bgGlow,
+  accent: DISHES[0].accent,
+};
+
+function applyDynamicBackground() {
+  const auraEl = document.querySelector('.hero-stage-aura');
+  const ringEl = document.querySelector('.decorative-ring');
+  backdropEl.style.background = `radial-gradient(circle at 50% 42%, ${bgThemeState.glow} 0%, transparent 56%), linear-gradient(165deg, ${bgThemeState.top} 0%, ${bgThemeState.mid} 100%)`;
+  if (auraEl) {
+    auraEl.style.background = `radial-gradient(circle, ${bgThemeState.glow} 0%, transparent 72%)`;
+  }
+  if (ringEl) {
+    ringEl.style.borderColor = bgThemeState.accent;
+    ringEl.style.opacity = '0.32';
+  }
+  document.documentElement.style.setProperty('--dish-accent', bgThemeState.accent);
+}
+
 let isFirstRender = true;
 function renderDish(index, dish) {
   currentDishIndex = index;
@@ -113,24 +134,23 @@ function renderDish(index, dish) {
   dishTaglineEl.textContent = dish.tagline;
   addOrderBtn.textContent = `+ Add • ${RESTAURANT_CONFIG.currency}${dish.price}`;
 
-  // Smooth GSAP dynamic background color morphing per food item!
-  const rootStyle = document.documentElement;
+  // Smooth GSAP real-time color interpolation across backdrop, center glow aura, rotating ring & accent!
   if (isFirstRender) {
-    rootStyle.style.setProperty('--bg-top', dish.bgTop);
-    rootStyle.style.setProperty('--bg-mid', dish.bgMid);
-    rootStyle.style.setProperty('--dish-glow', dish.bgGlow);
-    rootStyle.style.setProperty('--dish-accent', dish.accent);
-    rootStyle.style.setProperty('--ring-color', dish.ringColor);
+    bgThemeState.top = dish.bgTop;
+    bgThemeState.mid = dish.bgMid;
+    bgThemeState.glow = dish.bgGlow;
+    bgThemeState.accent = dish.accent;
+    applyDynamicBackground();
   } else {
-    gsap.to(rootStyle, {
-      '--bg-top': dish.bgTop,
-      '--bg-mid': dish.bgMid,
-      '--dish-glow': dish.bgGlow,
-      '--dish-accent': dish.accent,
-      '--ring-color': dish.ringColor,
-      duration: 0.75,
+    gsap.to(bgThemeState, {
+      top: dish.bgTop,
+      mid: dish.bgMid,
+      glow: dish.bgGlow,
+      accent: dish.accent,
+      duration: 0.7,
       ease: 'power2.out',
       overwrite: 'auto',
+      onUpdate: applyDynamicBackground,
     });
   }
 
