@@ -113,8 +113,26 @@ function renderDish(index, dish) {
   dishTaglineEl.textContent = dish.tagline;
   addOrderBtn.textContent = `+ Add • ${RESTAURANT_CONFIG.currency}${dish.price}`;
 
-  backdropEl.style.setProperty('--dish-accent', dish.bgTop);
-  backdropEl.style.setProperty('--dish-glow', dish.bgGlow);
+  // Smooth GSAP dynamic background color morphing per food item!
+  const rootStyle = document.documentElement;
+  if (isFirstRender) {
+    rootStyle.style.setProperty('--bg-top', dish.bgTop);
+    rootStyle.style.setProperty('--bg-mid', dish.bgMid);
+    rootStyle.style.setProperty('--dish-glow', dish.bgGlow);
+    rootStyle.style.setProperty('--dish-accent', dish.accent);
+    rootStyle.style.setProperty('--ring-color', dish.ringColor);
+  } else {
+    gsap.to(rootStyle, {
+      '--bg-top': dish.bgTop,
+      '--bg-mid': dish.bgMid,
+      '--dish-glow': dish.bgGlow,
+      '--dish-accent': dish.accent,
+      '--ring-color': dish.ringColor,
+      duration: 0.75,
+      ease: 'power2.out',
+      overwrite: 'auto',
+    });
+  }
 
   dotDialEl.querySelectorAll('.dial-dot').forEach((dot, i) => {
     dot.classList.toggle('active', i === index);

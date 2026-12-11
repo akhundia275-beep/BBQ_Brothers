@@ -10,8 +10,11 @@
   --vivid-orange: #ff6b1a;
   --primary-red: #d92d20;
   --soft-green: #22a54e;
-  --dish-glow: #ffe680;
-  --dish-accent: #f5a623;
+  --bg-top: #fffbe6;
+  --bg-mid: #e8f7d8;
+  --dish-glow: #ffe266;
+  --dish-accent: #279438;
+  --ring-color: rgba(39, 148, 56, 0.28);
 }
 
 * {
@@ -34,14 +37,14 @@ body {
   user-select: none;
 }
 
-/* Warm Cream Editorial Canvas */
+/* Dynamic Per-Dish Studio Backdrop smoothly animated by GSAP */
 .studio-backdrop {
   position: fixed;
   inset: 0;
   z-index: 0;
   background:
-    radial-gradient(circle at 50% 42%, rgba(255, 208, 92, 0.45) 0%, transparent 52%),
-    linear-gradient(180deg, var(--cream-light) 0%, var(--cream-strong) 100%);
+    radial-gradient(circle at 50% 42%, var(--dish-glow) 0%, transparent 56%),
+    linear-gradient(165deg, var(--bg-top) 0%, var(--bg-mid) 100%);
   pointer-events: none;
 }
 
@@ -238,7 +241,7 @@ body {
   margin-left: calc(min(500px, 84vw, 60dvh) * -0.5);
   margin-top: calc(min(500px, 84vw, 60dvh) * -0.5);
   border-radius: 50%;
-  border: 2px dashed rgba(217, 119, 26, 0.22);
+  border: 2px dashed var(--ring-color);
   animation: slowSpinRing 36s linear infinite;
 }
 
@@ -328,7 +331,8 @@ body {
   width: min(480px, 82vw, 58dvh);
   height: min(480px, 82vw, 58dvh);
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 196, 77, 0.48) 0%, rgba(255, 138, 43, 0.12) 55%, transparent 74%);
+  background: radial-gradient(circle, var(--dish-glow) 0%, transparent 72%);
+  opacity: 0.58;
   pointer-events: none;
 }
 
@@ -590,7 +594,8 @@ body {
 .hindi-label {
   font-family: 'Noto Sans Devanagari', sans-serif;
   font-weight: 600;
-  color: var(--vivid-orange);
+  color: var(--dish-accent);
+  transition: color 0.5s ease;
 }
 
 .veg-dot {
